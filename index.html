@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal del Cliente - Sistema de Riego</title>
+    
+    <!-- ORDEN CORRECTO DE CSS -->
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/soporte.css">
+<link rel="stylesheet" href="css/perfil.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/dropdown-fix.css"> <!-- NUEVO -->
+
+
+    <link rel="manifest" href="manifest.json">
+    <script src="js/lib/jspdf.min.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <!-- Login Screen -->
+<div class="login-container" id="loginScreen">
+    <div class="login-box">
+        <h1>🌱 Portal del Cliente</h1>
+        <h2>Sistema de Riego</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Usuario</label>
+                <input type="text" id="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+        </form>
+        <div style="text-align: center; margin-top: 20px;">
+            <button type="button" class="btn btn-secondary" onclick="mostrarRegistro()">
+    📝 Crear Cuenta Nueva
+</button>
+        </div>
+        <p class="demo-info">
+            Usuario demo: <strong>cliente1</strong> / Pass: <strong>1234</strong>
+        </p>
+    </div>
+</div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+<!-- Header -->
+<!-- Header CORREGIDO -->
+<div class="header">
+    <div class="header-content">
+        <h1>🌱 Portal del Cliente - Sistema de Riego</h1>
+        <div class="user-info">
+            <span id="userNameDisplay"></span>
+            <div class="profile-dropdown">
+                <button class="profile-btn" id="profileBtn">
+                    <span class="profile-icon">👤</span>
+                    <span class="profile-text">Mi Cuenta</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <div class="dropdown-header">
+                        <div class="profile-avatar" id="profileAvatar">
+                            <img id="avatarImage" src="" alt="Avatar" style="display: none;">
+                            <span class="avatar-placeholder">👤</span>
+                            <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+                            <button class="avatar-edit-btn" onclick="document.getElementById('avatarUpload').click()">
+                                ✎
+                            </button>
+                        </div>
+                        <div class="profile-info">
+                            <h4 id="profileName">Nombre Usuario</h4>
+                            <p id="profileEmail">usuario@ejemplo.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown-section">
+                        <h5>Gestión de Perfil</h5>
+                        <button class="dropdown-item" onclick="editarPerfil()">
+                            <span>👤</span>
+                            Editar Perfil
+                        </button>
+                        <button class="dropdown-item" onclick="cambiarBiografia()">
+                            <span>📝</span>
+                            Mi Biografía
+                        </button>
+                        <button class="dropdown-item" onclick="verPerfilCompleto()">
+                            <span>👁️</span>
+                            Ver Perfil Completo
+                        </button>
+                    </div>
+                    
+                    <div class="dropdown-section">
+                        <h5>Seguridad</h5>
+                        <button class="dropdown-item" onclick="cambiarPassword()">
+                            <span>🔒</span>
+                            Cambiar Contraseña
+                        </button>
+                    </div>
+                    
+                    <div class="dropdown-section">
+                        <button class="dropdown-item logout-item" onclick="confirmarLogout()">
+                            <span>🚪</span>
+                            Cerrar Sesión
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Navigation -->
+            <div class="navigation">
+                <!-- Botón hamburguesa para móvil -->
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                
+                <div class="nav-buttons" id="navButtons">
+                    <button class="nav-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+                    <button class="nav-btn" onclick="showSection('pedidos')">📦 Mis Pedidos</button>
+                    <button class="nav-btn" onclick="showSection('nuevo-pedido')">➕ Nuevo Pedido</button>
+                    <button class="nav-btn" onclick="showSection('materiales')">📋 Materiales Faltantes</button>
+                    <button class="nav-btn" onclick="showSection('presupuestos')">💰 Presupuestos</button>
+                    <button class="nav-btn" onclick="showSection('consultas')">💬 Consultas</button>
+                    <button class="nav-btn" onclick="showSection('soporte')">🛟 Soporte</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="content-section active">
+                <h2>Dashboard</h2>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3>Pedidos Activos</h3>
+                        <div class="number" id="pedidosActivos">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>Pedidos Completados</h3>
+                        <div class="number" id="pedidosCompletados">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>Presupuestos Pendientes</h3>
+                        <div class="number" id="presupuestosPendientes">0</div>
+                    </div>
+                    <div class="card">
+                        <h3>Consultas Abiertas</h3>
+                        <div class="number" id="consultasAbiertas">0</div>
+                    </div>
+                </div>
+
+                <h3>Últimos Pedidos</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ultimosPedidosTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mis Pedidos Section -->
+            <div id="pedidos" class="content-section">
+                <h2>Mis Pedidos</h2>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <input type="text" id="searchPedidos" placeholder="Buscar por ID o descripción..." onkeyup="filtrarPedidos()">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Descripción</th>
+                                <th>Productos</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pedidosTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Nuevo Pedido Section -->
+            <div id="nuevo-pedido" class="content-section">
+                <h2>Crear Nuevo Pedido</h2>
+                <div id="alertContainer"></div>
+               <form id="nuevoPedidoForm" onsubmit="handleNuevoPedido(event)">
+                    <div class="form-group">
+                        <label>Tipo de Proyecto</label>
+                        <select id="tipoProyecto" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="residencial">Residencial</option>
+                            <option value="comercial">Comercial</option>
+                            <option value="agricola">Agrícola</option>
+                            <option value="industrial">Industrial</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descripción del Proyecto</label>
+                        <textarea id="descripcionProyecto" rows="4" required placeholder="Describe tu proyecto de riego..."></textarea>
+                    </div>
+
+                    <h3>Productos</h3>
+                    <div class="form-group">
+                        <label>Seleccionar Producto</label>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="productoSelect" style="flex: 1;">
+                                <option value="">Seleccionar producto...</option>
+                            </select>
+                            <input type="number" id="cantidadProducto" placeholder="Cantidad" min="1" value="1" style="width: 100px;">
+                            <button type="button" class="add-product-btn" onclick="agregarProductoAPedido()">Agregar</button>
+                        </div>
+                    </div>
+
+                    <div id="productosSeleccionados" class="product-list"></div>
+
+                    <div class="form-group">
+                        <label>Notas Adicionales</label>
+                        <textarea id="notasPedido" rows="3" placeholder="Cualquier información adicional..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Enviar Pedido</button>
+                </form>
+            </div>
+
+            <!-- Materiales Faltantes Section -->
+            <div id="materiales" class="content-section">
+                <h2>Materiales Faltantes en tus Pedidos</h2>
+                <p style="margin-bottom: 20px;">Aquí puedes ver qué materiales faltan para completar tus pedidos en proceso.</p>
+                <div id="materialesFaltantesContainer"></div>
+            </div>
+
+            <!-- Presupuestos Section -->
+            <div id="presupuestos" class="content-section">
+                <h2>Mis Presupuestos</h2>
+                <button class="btn btn-primary" onclick="abrirModalPresupuesto()" style="margin-bottom: 20px;">Solicitar Nuevo Presupuesto</button>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha Solicitud</th>
+                                <th>Descripción</th>
+                                <th>Estado</th>
+                                <th>Monto</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="presupuestosTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Consultas Section -->
+            <div id="consultas" class="content-section">
+                <h2>Consultas y Mensajes</h2>
+                <button class="btn btn-primary" onclick="abrirModalConsulta()" style="margin-bottom: 20px;">Nueva Consulta</button>
+                <div id="consultasContainer"></div>
+            </div>
+
+            <!-- Soporte Section -->
+            <div id="soporte" class="content-section">
+                <h2>Soporte Técnico</h2>
+                <p style="margin-bottom: 25px; color: #666;">Elige el canal de soporte que mejor se adapte a tu necesidad. Estamos aquí para ayudarte.</p>
+
+                <!-- Estadísticas -->
+                <div class="soporte-stats">
+                    <h3>📊 Nuestro Soporte en Números</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalCalificaciones">0</div>
+                            <div class="stat-label">Calificaciones</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="promedioCalificaciones">0.0</div>
+                            <div class="stat-label">Rating Promedio</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">< 5 min</div>
+                            <div class="stat-label">Respuesta WhatsApp</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">98%</div>
+                            <div class="stat-label">Problemas Resueltos</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Canales de Soporte -->
+                <div class="soporte-grid">
+                    <!-- WhatsApp -->
+                    <div class="canal-card">
+                        <div class="canal-header">
+                            <div class="canal-icon">📱</div>
+                            <div class="canal-info">
+                                <h3>WhatsApp Business</h3>
+                                <div class="canal-tiempo">🕒 Respuesta en minutos</div>
+                            </div>
+                        </div>
+                        <div class="canal-descripcion">
+                            Soporte inmediato para emergencias y problemas urgentes. Envíanos fotos o videos del problema.
+                        </div>
+                        <div class="canal-problemas">
+                            <h4>Ideal para:</h4>
+                            <ul>
+                                <li>Emergencias técnicas</li>
+                                <li>Fugas o roturas</li>
+                                <li>Equipos no funcionan</li>
+                                <li>Asistencia inmediata</li>
+                            </ul>
+                        </div>
+                        <div class="canal-rating">
+                            <div class="estrellas">
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                            </div>
+                            <span id="ratingWhatsapp">4.8</span> (256)
+                        </div>
+                        <button class="canal-btn whatsapp" id="whatsappBtn">
+                            💬 Chatear por WhatsApp
+                        </button>
+                    </div>
+
+                    <!-- Chat en Vivo -->
+                    <div class="canal-card">
+                        <div class="canal-header">
+                            <div class="canal-icon">💬</div>
+                            <div class="canal-info">
+                                <h3>Chat en Vivo</h3>
+                                <div class="canal-tiempo">🕒 Respuesta en 2-4 horas</div>
+                            </div>
+                        </div>
+                        <div class="canal-descripcion">
+                            Asistencia técnica especializada. Nuestros expertos te ayudarán con configuraciones y problemas complejos.
+                        </div>
+                        <div class="canal-problemas">
+                            <h4>Ideal para:</h4>
+                            <ul>
+                                <li>Configuración de sistemas</li>
+                                <li>Asesoramiento técnico</li>
+                                <li>Problemas complejos</li>
+                                <li>Optimización de riego</li>
+                            </ul>
+                        </div>
+                        <div class="canal-rating">
+                            <div class="estrellas">
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">☆</span>
+                            </div>
+                            <span id="ratingChat">4.6</span> (189)
+                        </div>
+                        <button class="canal-btn chat" id="chatBtn">
+                            🎯 Iniciar Chat en Vivo
+                        </button>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="canal-card">
+                        <div class="canal-header">
+                            <div class="canal-icon">📧</div>
+                            <div class="canal-info">
+                                <h3>Email de Soporte</h3>
+                                <div class="canal-tiempo">🕒 Respuesta en 24 horas</div>
+                            </div>
+                        </div>
+                        <div class="canal-descripcion">
+                            Para consultas detalladas que requieren documentación. Adjunta fotos, facturas o cualquier archivo relevante.
+                        </div>
+                        <div class="canal-problemas">
+                            <h4>Ideal para:</h4>
+                            <ul>
+                                <li>Consultas detalladas</li>
+                                <li>Documentación adjunta</li>
+                                <li>Problemas no urgentes</li>
+                                <li>Seguimiento por escrito</li>
+                            </ul>
+                        </div>
+                        <div class="canal-rating">
+                            <div class="estrellas">
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">☆</span>
+                            </div>
+                            <span id="ratingEmail">4.5</span> (142)
+                        </div>
+                        <button class="canal-btn email" id="emailBtn">
+                            ✉️ Enviar Email
+                        </button>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="canal-card">
+                        <div class="canal-header">
+                            <div class="canal-icon">📞</div>
+                            <div class="canal-info">
+                                <h3>Línea Directa</h3>
+                                <div class="canal-tiempo">🕒 Respuesta inmediata</div>
+                            </div>
+                        </div>
+                        <div class="canal-descripcion">
+                            Atención personalizada por teléfono. Disponible para clientes premium y casos especiales.
+                        </div>
+                        <div class="canal-problemas">
+                            <h4>Ideal para:</h4>
+                            <ul>
+                                <li>Clientes premium</li>
+                                <li>Casos especiales</li>
+                                <li>Coordinación de visitas</li>
+                                <li>Consultas complejas</li>
+                            </ul>
+                        </div>
+                        <div class="canal-rating">
+                            <div class="estrellas">
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                                <span class="estrella">★</span>
+                            </div>
+                            <span id="ratingTelefono">4.9</span> (89)
+                        </div>
+                        <button class="canal-btn telefono" id="telefonoBtn">
+                            📞 Llamar Ahora
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FAQ Section -->
+                <div class="faq-section">
+                    <h3>❓ Preguntas Frecuentes</h3>
+                    <div class="faq-item">
+                        <div class="faq-pregunta">
+                            ¿Cuál es el horario de soporte?
+                            <span class="faq-toggle">▼</span>
+                        </div>
+                        <div class="faq-respuesta">
+                            <p><strong>WhatsApp:</strong> 8:00 - 20:00 hs (respuesta inmediata)</p>
+                            <p><strong>Chat en Vivo:</strong> 9:00 - 18:00 hs</p>
+                            <p><strong>Email:</strong> 24/7 (respuesta en 24 horas)</p>
+                            <p><strong>Teléfono:</strong> 9:00 - 17:00 hs</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-pregunta">
+                            ¿Qué información debo tener lista antes de contactar soporte?
+                            <span class="faq-toggle">▼</span>
+                        </div>
+                        <div class="faq-respuesta">
+                            <p>Para agilizar la atención, tené a mano:</p>
+                            <ul>
+                                <li>Número de pedido o presupuesto</li>
+                                <li>Modelo del equipo (si aplica)</li>
+                                <li>Fotos o videos del problema</li>
+                                <li>Descripción detallada del issue</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-pregunta">
+                            ¿Ofrecen soporte para instalaciones antiguas?
+                            <span class="faq-toggle">▼</span>
+                        </div>
+                        <div class="faq-respuesta">
+                            <p>¡Sí! Brindamos soporte para todo tipo de sistemas de riego, sin importar cuándo fueron instalados. Podemos ayudarte con:</p>
+                            <ul>
+                                <li>Actualización de sistemas existentes</li>
+                                <li>Reparación de equipos antiguos</li>
+                                <li>Modernización con nueva tecnología</li>
+                                <li>Mantenimiento preventivo</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón para calificar -->
+                <div class="boton-calificacion-container">
+                    <h4>¿Ya recibiste ayuda de nuestro soporte?</h4>
+                    <p>Tu opinión es muy valiosa para nosotros. Califica tu experiencia y ayúdanos a mejorar.</p>
+                    <button class="btn-calificar" onclick="abrirCalificacionSoporte()">
+                        ⭐ Calificar Mi Experiencia
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Ver Detalles de Pedido -->
+    <div id="modalDetallePedido" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalle del Pedido</h2>
+                <button class="close-modal" onclick="cerrarModal('modalDetallePedido')">&times;</button>
+            </div>
+            <div id="detallePedidoContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal para Nueva Consulta -->
+    <div id="modalConsulta" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nueva Consulta</h2>
+                <button class="close-modal" onclick="cerrarModal('modalConsulta')">&times;</button>
+            </div>
+            <form id="consultaForm">
+                <div class="form-group">
+                    <label>Asunto</label>
+                    <input type="text" id="asuntoConsulta" required>
+                </div>
+                <div class="form-group">
+                    <label>Mensaje</label>
+                    <textarea id="mensajeConsulta" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Enviar Consulta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Nuevo Presupuesto -->
+    <div id="modalPresupuesto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Solicitar Presupuesto</h2>
+                <button class="close-modal" onclick="cerrarModal('modalPresupuesto')">&times;</button>
+            </div>
+            <form id="presupuestoForm">
+                <div class="form-group">
+                    <label>Tipo de Proyecto</label>
+                    <select id="tipoProyectoPresupuesto" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="residencial">Residencial</option>
+                        <option value="comercial">Comercial</option>
+                        <option value="agricola">Agrícola</option>
+                        <option value="industrial">Industrial</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Área a Regar (m²)</label>
+                    <input type="number" id="areaRiego" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Descripción del Proyecto</label>
+                    <textarea id="descripcionPresupuesto" rows="5" required placeholder="Describe detalladamente tu proyecto..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Solicitar Presupuesto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal genérico para alertas y confirmaciones -->
+    <div id="modalAlert" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="alertTitle">Mensaje</h2>
+                <button class="close-modal" onclick="cerrarModal('modalAlert')">&times;</button>
+            </div>
+            <p id="alertMessage"></p>
+            <div class="text-center">
+                <button id="alertOkBtn" class="btn btn-primary">OK</button>
+                <button id="alertCancelBtn" class="btn btn-secondary hidden">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+<!-- ORDEN CORREGIDO DE SCRIPTS -->
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/pedidos.js"></script> <!-- DEBE IR ANTES de app.js -->
+<script src="js/app.js"></script>
+<script src="js/soporte.js"></script>
+<script src="js/perfil.js"></script>
+<script src="js/dropdown-nuclear.js"></script>
+
+</body>
+</html>

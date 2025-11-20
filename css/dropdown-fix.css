@@ -1,0 +1,20 @@
+/* dropdown-fix.css - ÚNICA SOLUCIÓN */
+
+/* RESET COMPLETO - Ocultar cuando no está activo */
+.profile-dropdown .dropdown-menu {
+    display: none !important;
+}
+
+/* MOSTRAR cuando está activo */
+.profile-dropdown.active .dropdown-menu {
+    display: block !important;
+    position: absolute !important;
+    top: 100% !important;
+    right: 0 !important;
+    width: 320px !important;
+    background: white !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+    z-index: 10000 !important;
+    margin-top: 10px !important;
+}
